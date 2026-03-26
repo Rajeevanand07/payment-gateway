@@ -1,326 +1,321 @@
-# Payment Gateway Implementation
+# Razorpay Payment Integration with Express.js
 
-A comprehensive payment gateway integration project using **Razorpay** with Node.js backend and React frontend. This project demonstrates how to implement secure payment processing, order creation, and payment verification in a full-stack application.
+This guide will help you set up Razorpay payment integration with Express.js. It includes creating orders, handling payments, verifying payments, and saving payment details in MongoDB.
 
-## 🚀 Features
+## Prerequisites
 
-- **Secure Payment Processing** - Integration with Razorpay payment gateway
-- **Order Management** - Create and track payment orders
-- **Payment Verification** - Server-side payment verification using webhooks/signatures
-- **Database Integration** - MongoDB for storing payment records
-- **RESTful API** - Clean API endpoints for payment operations
-- **Modern Frontend** - React-based user interface with Vite
+- Node.js installed
+- MongoDB installed and running
+- Razorpay account (for API keys)
 
-## 📋 Prerequisites
+## Setup
 
-Before you begin, ensure you have the following installed:
+### 1. Install Razorpay
 
-- **Node.js** (v16 or higher)
-- **npm** or **yarn**
-- **MongoDB** (local or cloud instance)
-- **Razorpay Account** - [Create account here](https://razorpay.com/)
-
-## 🛠️ Tech Stack
-
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **MongoDB** - Database with Mongoose ODM
-- **Razorpay** - Payment gateway SDK
-- **dotenv** - Environment variable management
-- **CORS** - Cross-origin resource sharing
-
-### Frontend
-- **React** - UI library
-- **Vite** - Build tool and dev server
-- **Axios** - HTTP client
-- **Razorpay Checkout** - Payment interface
-
-## 📁 Project Structure
-
-```
-payment_gateway/
-├── backend/
-│   ├── src/
-│   │   ├── controllers/         # Business logic
-│   │   │   ├── payment.controller.js
-│   │   │   └── product.controller.js
-│   │   ├── models/              # Database models
-│   │   │   ├── payment.model.js
-│   │   │   └── product.model.js
-│   │   ├── routes/              # API routes
-│   │   │   ├── payment.route.js
-│   │   │   └── product.route.js
-│   │   ├── db/                  # Database connection
-│   │   │   └── db.js
-│   │   └── app.js               # Express app configuration
-│   ├── .env                     # Environment variables
-│   ├── package.json
-│   └── server.js                # Server entry point
-├── frontend/
-│   ├── src/
-│   │   ├── components/          # React components
-│   │   ├── pages/              # Page components
-│   │   └── main.jsx            # App entry point
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
-```
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
+Install Razorpay using npm:
 
 ```bash
-git clone <repository-url>
-cd payment_gateway
+npm install razorpay
 ```
 
-### 2. Backend Setup
+### 2. Create an Instance to Access Resources from Razorpay API
 
-#### Navigate to backend directory
-```bash
-cd backend
-```
+In your index.js file, create an instance of Razorpay:
 
-#### Install dependencies
-```bash
-npm install
-```
-
-#### Configure Environment Variables
-Create a `.env` file in the backend directory:
-
-```env
-# Server Configuration
-PORT=3000
-
-# Database Configuration
-MONGODB_URI=mongodb://localhost:27017/payment_gateway
-
-# Razorpay Configuration
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-```
-
-**To get Razorpay credentials:**
-1. Log in to your [Razorpay Dashboard](https://dashboard.razorpay.com/)
-2. Go to Settings → API Keys
-3. Generate a new key pair
-4. Copy the Key ID and Key Secret to your `.env` file
-
-#### Start the backend server
-```bash
-npm start
-```
-
-The backend server will run on `http://localhost:3000`
-
-### 3. Frontend Setup
-
-#### Navigate to frontend directory
-```bash
-cd ../frontend
-```
-
-#### Install dependencies
-```bash
-npm install
-```
-
-#### Start the development server
-```bash
-npm run dev
-```
-
-The frontend will run on `http://localhost:5173` (or another available port)
-
-## 📡 API Endpoints
-
-### Payment Endpoints
-
-#### Create Order
-```http
-POST /api/payments/create-order
-```
-Creates a new Razorpay order for payment.
-
-**Response:**
-```json
-{
-  "id": "order_1234567890",
-  "entity": "order",
-  "amount": 50000,
-  "amount_paid": 0,
-  "amount_due": 50000,
-  "currency": "INR",
-  "receipt": null,
-  "status": "created",
-  "created_at": 1640995200
-}
-```
-
-#### Verify Payment
-```http
-POST /api/payments/verify
-```
-Verifies the payment signature and updates payment status.
-
-**Request Body:**
-```json
-{
-  "razorpayOrderId": "order_1234567890",
-  "razorpayPaymentId": "pay_1234567890",
-  "signature": "generated_signature"
-}
-```
-
-**Response:**
-```json
-{
-  "status": "success"
-}
-```
-
-### Product Endpoints
-
-#### Get Products
-```http
-GET /api/products
-```
-Retrieves available products for purchase.
-
-## 💳 Payment Flow
-
-1. **Product Selection** - User selects a product to purchase
-2. **Order Creation** - Backend creates Razorpay order
-3. **Payment Initiation** - Frontend opens Razorpay checkout
-4. **Payment Processing** - User completes payment on Razorpay
-5. **Payment Verification** - Backend verifies payment signature
-6. **Status Update** - Payment status is updated in database
-
-## 🔧 Configuration
-
-### Razorpay Integration
-
-The project uses Razorpay for payment processing. Key configuration points:
-
-1. **Environment Variables** - Set up your Razorpay credentials
-2. **Webhook Configuration** - Configure webhooks for real-time payment updates
-3. **Currency Support** - Default currency is INR, can be modified
-
-### Database Schema
-
-#### Payment Model
 ```javascript
-{
-  orderId: String,        // Razorpay order ID
-  paymentId: String,      // Razorpay payment ID
-  signature: String,      // Payment signature
-  price: {
-    amount: Number,       // Amount in smallest currency unit
-    currency: String      // Currency code (INR, USD, etc.)
-  },
-  status: String,         // PENDING, SUCCESS, FAILED
-  createdAt: Date,
-  updatedAt: Date
-}
+require('dotenv').config();
+const Razorpay = require('razorpay');
+
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
 ```
 
-#### Product Model
+### 3. Setup MongoDB Connection
+
+Connect to MongoDB:
+
 ```javascript
-{
-  name: String,
-  description: String,
-  price: {
-    amount: Number,
-    currency: String
+const mongoose = require('mongoose');
+mongoose.connect(process.env.MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log('MongoDB connected'))
+  .catch((err) => console.log(err));
+```
+
+### 4. Define the Payment Schema
+
+First, define the Payment schema using Mongoose. Create a new file called models/Payment.js:
+
+```javascript
+const mongoose = require('mongoose');
+
+const paymentSchema = new mongoose.Schema({
+  orderId: {
+    type: String,
+    required: true,
   },
-  createdAt: Date,
-  updatedAt: Date
+  paymentId: {
+    type: String,
+  },
+  signature: {
+    type: String,
+  },
+  amount: {
+    type: Number,
+    required: true,
+  },
+  currency: {
+    type: String,
+    required: true,
+  },
+  status: {
+    type: String,
+    default: 'pending',
+  },
+}, { timestamps: true });
+
+const Payment = mongoose.model('Payment', paymentSchema);
+
+module.exports = Payment;
+```
+
+### 5. Import the Payment Model in index.js
+
+Import the Payment model in your index.js file:
+
+```javascript
+const Payment = require('../models/Payment');
+```
+
+### 6. Create a Checkout Page
+
+Create an HTML file index.html for your frontend:
+
+```html
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Razorpay Integration</title>
+  <link rel='stylesheet' href='/stylesheets/style.css' />
+</head>
+
+<body>
+  <h1>Razorpay Integration</h1>
+  <p>Welcome to Razorpay Integration</p>
+
+  <button id="rzp-button1">Pay with Razorpay</button>
+
+  
+</body>
+
+</html>
+```
+
+### 7. Make a POST Route for URL = '/create/orderId' on index.js
+
+In your index.js file, create a POST route to create an order:
+
+```javascript
+router.post('/create/orderId', async (req, res) => {
+  const options = {
+    amount: 5000 * 100, // amount in smallest currency unit
+    currency: "INR",
+  };
+  try {
+    const order = await razorpay.orders.create(options);
+    res.send(order);
+
+    const newPayment = await Payment.create({
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      status: 'pending',
+    });
+
+  } catch (error) {
+    res.status(500).send('Error creating order');
+  }
+});
+```
+
+### 8. Add Axios CDN on Checkout Page
+
+Ensure the Axios and Jquery CDN is added in the index.html file (already included in step 4):
+
+```html
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+```
+
+### 9. Generate Order Code in Checkout Page Inside Script Tags
+
+Add the AJAX request to generate the order inside the <script> tags in index.html:
+
+```html
+<script>
+document.getElementById('rzp-button1').onclick = function(e) {
+  axios.post('/create/orderId')
+    .then(function (response) {
+      var options = {
+        "key": "YOUR_RAZORPAY_KEY_ID", // Enter the Key ID generated from the Dashboard
+        "amount": response.data.amount, // Amount in currency subunits. Default currency is INR.
+        "currency": response.data.currency,
+        "name": "YOUR_COMPANY_NAME",
+        "description": "Test Transaction",
+        "image": "https://example.com/your_logo",
+        "order_id": response.data.id, 
+        "handler": function(response) {
+          axios.post('/api/payment/verify', {
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            signature: response.razorpay_signature
+          })
+          .then(function (response) {
+            alert('Payment verified successfully');
+          })
+          .catch(function (error) {
+            console.error(error);
+          });
+        },
+        "prefill": {
+          "name": "Gaurav Kumar",
+          "email": "gaurav.kumar@example.com",
+          "contact": "9000090000"
+        },
+        "notes": {
+          "address": "Razorpay Corporate Office"
+        },
+        "theme": {
+          "color": "#3399cc"
+        }
+      };
+      var rzp1 = new Razorpay(options);
+      rzp1.on('payment.failed', function(response) {
+        alert('Payment Failed');
+        alert('Error Code: ' + response.error.code);
+        alert('Description: ' + response.error.description);
+        alert('Source: ' + response.error.source);
+        alert('Step: ' + response.error.step);
+        alert('Reason: ' + response.error.reason);
+        alert('Order ID: ' + response.error.metadata.order_id);
+        alert('Payment ID: ' + response.error.metadata.payment_id);
+      });
+      rzp1.open();
+      e.preventDefault();
+    })
+    .catch(function (error) {
+      console.error(error);
+    });
+};
+</script>
+```
+
+### 10. Create POST Route for '/api/payment/verify' and Verify Payment Signature
+
+In your index.js file, create a POST route to verify the payment signature:
+
+```javascript
+router.post('/api/payment/verify', async (req, res) => {
+  const { razorpayOrderId, razorpayPaymentId, signature } = req.body;
+  const secret = process.env.RAZORPAY_KEY_SECRET
+
+  try {
+    const { validatePaymentVerification } = require('../node_modules/razorpay/dist/utils/razorpay-utils.js')
+
+    const result = validatePaymentVerification({ "order_id": razorpayOrderId, "payment_id": razorpayPaymentId }, signature, secret);
+    if (result) {
+      const payment = await Payment.findOne({ orderId: razorpayOrderId });
+      payment.paymentId = razorpayPaymentId;
+      payment.signature = signature;
+      payment.status = 'completed';
+      await payment.save();
+      res.json({ status: 'success' });
+    } else {
+      res.status(400).send('Invalid signature');
+    }
+  } catch (error) {
+    console.log(error);
+    res.status(500).send('Error verifying payment');
+  }
+});
+```
+
+## Frontend (React)
+
+### Install Axios
+
+```bash
+npm install axios
+```
+
+### Add Razorpay Checkout Script
+
+In public/index.html, inside <head>:
+
+```html
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+```
+
+### Create Payment Button Component
+
+```javascript
+import React from "react";
+import axios from "axios";
+
+function PaymentButton() {
+  const handlePayment = async () => {
+    try {
+      // Step 1: Create order on backend
+      const { data: order } = await axios.post("http://localhost:5000/api/payment/orders", {
+        amount: 500 // Amount in INR
+      });
+
+      // Step 2: Razorpay options
+      const options = {
+        key: "YOUR_RAZORPAY_KEY_ID", // from .env (frontend can use only key_id)
+        amount: order.amount,
+        currency: order.currency,
+        name: "My Company",
+        description: "Test Transaction",
+        order_id: order.id,
+        handler: async function (response) {
+          const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = response;
+          try {
+            await axios.post("http://localhost:5000/api/payment/verify", {
+              razorpayOrderId: razorpay_order_id,
+              razorpayPaymentId: razorpay_payment_id,
+              signature: razorpay_signature,
+            });
+            alert("Payment successful!");
+          } catch (err) {
+            alert("Payment verification failed!");
+          }
+        },
+        prefill: {
+          name: "Test User",
+          email: "test@example.com",
+          contact: "9999999999"
+        },
+        theme: {
+          color: "#3399cc"
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <button onClick={handlePayment} style={{ padding: "10px 20px", background: "#3399cc", color: "#fff", border: "none", borderRadius: "5px" }}>
+      Pay Now
+    </button>
+  );
 }
+
+export default PaymentButton;
 ```
-
-## 🧪 Testing
-
-### Backend Testing
-```bash
-cd backend
-npm test
-```
-
-### Frontend Testing
-```bash
-cd frontend
-npm run test
-```
-
-## 🚀 Deployment
-
-### Backend Deployment
-
-1. **Environment Setup** - Configure production environment variables
-2. **Database** - Set up production MongoDB instance
-3. **Build** - Create production build if needed
-4. **Deploy** - Deploy to your preferred hosting platform
-
-### Frontend Deployment
-
-1. **Build** - Create production build:
-   ```bash
-   npm run build
-   ```
-2. **Deploy** - Deploy `dist` folder to hosting service
-
-## 🔒 Security Considerations
-
-- **API Key Protection** - Never expose Razorpay key secrets in frontend code
-- **Payment Verification** - Always verify payments on the server side
-- **HTTPS** - Use HTTPS in production
-- **Input Validation** - Validate all incoming payment data
-- **Rate Limiting** - Implement rate limiting on payment endpoints
-
-## 🛠️ Common Issues & Solutions
-
-### 1. Payment Verification Fails
-**Issue:** Invalid signature error during payment verification
-**Solution:** Ensure the Razorpay key secret matches exactly between backend and Razorpay dashboard
-
-### 2. CORS Errors
-**Issue:** Frontend cannot connect to backend
-**Solution:** Ensure CORS is properly configured in the Express app
-
-### 3. Order Creation Fails
-**Issue:** Unable to create Razorpay orders
-**Solution:** Check Razorpay API key validity and account status
-
-## 📚 Additional Resources
-
-- [Razorpay Documentation](https://razorpay.com/docs/)
-- [Razorpay Node.js SDK](https://github.com/razorpay/razorpay-node)
-- [Express.js Documentation](https://expressjs.com/)
-- [React Documentation](https://reactjs.org/)
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the ISC License - see the package.json file for details.
-
-## 📞 Support
-
-If you encounter any issues or have questions, please:
-
-1. Check the [Issues](../../issues) section
-2. Create a new issue with detailed information
-3. Include error logs and steps to reproduce
-
----
-
-**Built with ❤️ for secure payment processing**
